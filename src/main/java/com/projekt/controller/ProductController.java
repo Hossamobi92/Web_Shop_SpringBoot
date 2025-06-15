@@ -3,6 +3,7 @@ package com.projekt.controller;
 
 import com.projekt.model.Product;
 import com.projekt.repository.ProductRepository;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class ProductController {
     private ProductRepository productRepository; // zugriff auf Datenbank
 
      @PostMapping
-    public ResponseEntity<String> createProduct(@RequestBody Product product){
+    public ResponseEntity<String> createProduct(@Valid @RequestBody Product product){
          if (!isAdmin()){
              return ResponseEntity.status(403).body("zugriff nicht erlaubt");
          }
