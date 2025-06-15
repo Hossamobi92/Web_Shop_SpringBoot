@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login & Registrierung</title>
+</head>
+<body>
+
+<h2>Registrieren</h2>
+<form id="registerForm">
+  Benutzername: <input type="text" id="regUser"><br>
+  Passwort: <input type="password" id="regPass"><br>
+  <button type="submit">Registrieren</button>
+</form>
+
+<h2>Login</h2>
+<form id="loginForm">
+  Benutzername: <input type="text" id="logUser"><br>
+  Passwort: <input type="password" id="logPass"><br>
+  <button type="submit">Login</button>
+</form>
+
+<h2>Produkte</h2>
+<ul id="productList"></ul>
+<button onclick="loadProducts()">Produkte Laden</button>
+
+<div id="result"></div>
+
+<h3>Neues Produkt hinzufügen</h3>
+<form id="productForm">
+  Name: <input type="text" id="prodName"><br>
+  Beschreibung: <input type="text" id="prodDesc"><br>
+  Preis: <input type="number" id="prodPrice" step="0.01"><br>
+  <button type="submit">Speichern</button>
+</form>
+
+
+
+
+<script>
+  document.getElementById("registerForm").onsubmit = async function(e) {
+      e.preventDefault();
+      const res = await fetch("/api/register", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+              username: document.getElementById("regUser").value,
+              password: document.getElementById("regPass").value
+          })
+      });
+      document.getElementById("result").innerText = await res.text();
+  };
+
+  document.getElementById("loginForm").onsubmit = async function(e) {
+      e.preventDefault();
+      const res = await fetch("/api/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+              username: document.getElementById("logUser").value,
+              password: document.getElementById("logPass").value
+          })
+      });
+      document.getElementById("result").innerText = await res.text();
+  };
+
+  async function loadProducts() {
+      const res = await fetch("/api/products");
+      const products = await res.json();
+
+      const list = document.getElementById("productList");
+      list.innerHTML = "";
+
+      products.forEach(p => {
+          const item = document.createElement("li");
+          item.textContent = `${p.name} – ${p.price}€`;
+          list.appendChild(item);
+      });
+
+  document.getElementById("productForm").onsubmit = async function(e) {
+    // Verhindert, dass die Seite neu lädt
+    e.preventDefault();
+
+    // Liest Werte aus den Eingabefeldern
+    const product = {
+        name: document.getElementById("prodName").value,
+        description: document.getElementById("prodDesc").value,
+        price: parseFloat(document.getElementById("prodPrice").value)
+    };
+
+    // Sendet Produktdaten an die API /api/products mit POST
+    const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(product)
+    });
+
+    // Liest die Antwort der API (Text wie "Produkt gespeichert")
+    const msg = await res.text();
+
+    // Zeigt die Antwort im Ergebnis-Bereich an
+    document.getElementById("result").innerText = msg;
+
+    // Holt danach die Produktliste neu
+    loadProducts();
+};
+
+  }
+</script>
+
+</body>
+</html>
