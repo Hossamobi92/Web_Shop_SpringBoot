@@ -1,91 +1,173 @@
-markdown
-🛠️ Spring Boot Projekt – Produktverwaltung mit MySQL & JWT
+# Web-Shop – REST-API mit Spring Boot, Spring Security & JWT
 
-Dies ist ein Lernprojekt, das mit Spring Boot erstellt wurde, um eine einfache REST-API für die Verwaltung von Produkten und Benutzern bereitzustellen. Es unterstützt JWT-Authentifizierung, Rollenüberprüfung, MySQL-Datenbankintegration und Validierung.
+Eine vollständige Produktverwaltung als REST-API mit Web-Oberfläche. Benutzer können sich registrieren und einloggen (JWT), alle sehen und durchsuchen die Produkte, **Admins** dürfen Produkte anlegen, bearbeiten und löschen.
 
- ✅ Funktionen
+Das Projekt startet **ohne Datenbank-Installation** (H2 im Arbeitsspeicher) und kann per Profil auf **MySQL** umgestellt werden.
 
-- 🔐 Benutzer-Authentifizierung mit JWT
-- 🔒 Rollenprüfung (Admin vs. Nicht-Admin)
-- 📦 CRUD-Funktionen für Produkte (Erstellen, Anzeigen, Löschen, Suchen)
-- ✅ Datenvalidierung mit @Valid (z. B. Name nicht leer, Preis positiv)
-- 🧩 MySQL-Anbindung über Spring Data JPA
-- 📄 Fehlerbehandlung mit @RestControllerAdvice
-- 🌐 API-Endpunkte testbar über Postman
+<!-- Screenshot der Oberfläche hier einfügen, z. B.: ![Screenshot](docs/screenshot.png) -->
 
----
-🧱 Technologien
-- Java 17+
-- Spring Boot
-- Spring Web, Spring Security
-- Spring Data JPA
-- MySQL
-- Jakarta Bean Validation (@NotBlank, @Positive usw.)
-- JWT (JSON Web Token)
+## Funktionen
 
----
-🚀 Projekt starten
+- 🔐 **Registrierung & Login** mit JWT (JSON Web Token), Passwörter mit **BCrypt** gehasht
+- 🔒 **Rollen** `USER` und `ADMIN` – Schreibzugriffe auf Produkte nur für Admins
+- 📦 **CRUD für Produkte**: anzeigen, suchen, anlegen, ändern (PUT), löschen
+- ✅ **Validierung** der Eingaben (z. B. Name nicht leer, Preis positiv, max. 2 Nachkommastellen)
+- 🧩 **Einheitliche JSON-Fehler** (400, 401, 403, 404, 409) über `@RestControllerAdvice`
+- 🌐 **Web-Oberfläche** (HTML/CSS/JavaScript) unter `http://localhost:8080`
+- 🧪 **Integrationstests** mit JUnit 5 und MockMvc
+- 🔑 **Keine Geheimnisse im Code**: JWT-Schlüssel und Passwörter kommen aus Umgebungsvariablen
 
-✅ Voraussetzungen
-- Java 17 oder höher
-- Maven installiert (mvn -v prüfen)
-- MySQL-Server läuft
+## Technologien
 
-📁 MySQL-Datenbank vorbereiten
-sql
-CREATE DATABASE projektdb;
-CREATE USER 'projektuser'@'localhost' IDENTIFIED BY '123456';
-GRANT ALL PRIVILEGES ON projektdb.* TO 'projektuser'@'localhost';
+| Bereich | Technik |
+| --- | --- |
+| Sprache | Java 17 |
+| Framework | Spring Boot 3.2 (Web, Data JPA, Security, Validation) |
+| Authentifizierung | JWT (jjwt 0.11.5), BCrypt |
+| Datenbank | H2 (Standard) oder MySQL 8 |
+| Tests | JUnit 5, Spring Boot Test, MockMvc |
+| Build | Maven |
 
-⚙️ application.properties
-properties
-spring.datasource.url=jdbc:mysql://localhost:3306/projektdb
-spring.datasource.username=projektuser
-spring.datasource.password=123456
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
-server.port=8080
+## Projektstruktur
 
-▶️ Starten mit Maven
+```
+src/main/java/com/projekt
+├── ProjektApplication.java      Startklasse
+├── config/DataInitializer.java  Admin-Benutzer und Beispielprodukte beim Start
+├── controller/                  REST-Endpunkte (Auth, Produkte, Benutzer)
+├── dto/                         Request-/Response-Objekte (Records)
+├── exception/                   Eigene Exceptions und globale Fehlerbehandlung
+├── model/                       JPA-Entities (Product, User, Role)
+├── repository/                  Spring Data Repositories
+├── security/                    SecurityConfig, UserDetailsService, JWT-Filter
+└── service/                     Geschäftslogik
+src/main/resources
+├── application.properties       Standard-Konfiguration (H2)
+├── application-mysql.properties MySQL-Profil
+└── static/                      Web-Oberfläche (index.html, app.js, style.css)
+```
 
-bash
+## Schnellstart (ohne Datenbank)
+
+Voraussetzungen: **Java 17+** und **Maven** (`java -version`, `mvn -v`).
+
+```bash
+git clone https://github.com/Hossamobi92/Web_Shop_SpringBoot.git
+cd Web_Shop_SpringBoot
 mvn spring-boot:run
+```
 
-🔍 Beispiel-API-Calls (Postman)
+Dann im Browser **http://localhost:8080** öffnen.
 
-➕ Produkt anlegen (POST /api/products)
+Beim ersten Start werden automatisch angelegt:
+- ein Admin-Benutzer: **admin / admin123** (nur für die lokale Entwicklung!)
+- vier Beispielprodukte
 
-json
+> Die H2-Datenbank liegt im Arbeitsspeicher – nach dem Beenden sind die Daten wieder im Ausgangszustand.
+
+## Mit MySQL starten
+
+1. Datenbank und Benutzer anlegen (eigenes Passwort wählen):
+
+   ```sql
+   CREATE DATABASE projektdb;
+   CREATE USER 'projektuser'@'localhost' IDENTIFIED BY 'DEIN_PASSWORT';
+   GRANT ALL PRIVILEGES ON projektdb.* TO 'projektuser'@'localhost';
+   ```
+
+2. Umgebungsvariablen setzen und mit dem Profil `mysql` starten:
+
+   **Windows (PowerShell)**
+   ```powershell
+   $env:DB_PASSWORD="DEIN_PASSWORT"
+   $env:JWT_SECRET="ein-langer-geheimer-schluessel-mit-mindestens-32-zeichen"
+   $env:ADMIN_PASSWORD="ein-sicheres-admin-passwort"
+   mvn spring-boot:run "-Dspring-boot.run.profiles=mysql"
+   ```
+
+   **Linux / macOS**
+   ```bash
+   export DB_PASSWORD="DEIN_PASSWORT"
+   export JWT_SECRET="ein-langer-geheimer-schluessel-mit-mindestens-32-zeichen"
+   export ADMIN_PASSWORD="ein-sicheres-admin-passwort"
+   mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+   ```
+
+### Umgebungsvariablen
+
+| Variable | Bedeutung | Standard |
+| --- | --- | --- |
+| `JWT_SECRET` | Schlüssel zum Signieren der Tokens (mind. 32 Zeichen) | zufällig bei jedem Start |
+| `ADMIN_USERNAME` | Name des Admin-Benutzers | `admin` |
+| `ADMIN_PASSWORD` | Passwort des Admin-Benutzers | `admin123` (nur H2), im MySQL-Profil kein Admin ohne Angabe |
+| `DB_URL` | JDBC-URL (MySQL-Profil) | `jdbc:mysql://localhost:3306/projektdb` |
+| `DB_USERNAME` | Datenbank-Benutzer (MySQL-Profil) | `projektuser` |
+| `DB_PASSWORD` | Datenbank-Passwort (MySQL-Profil) | – |
+| `PORT` | Server-Port | `8080` |
+
+## API-Übersicht
+
+| Methode | Pfad | Zugriff | Beschreibung |
+| --- | --- | --- | --- |
+| POST | `/api/register` | öffentlich | Benutzer registrieren (Rolle immer `USER`) |
+| POST | `/api/login` | öffentlich | Login, liefert JWT |
+| GET | `/api/users/me` | eingeloggt | eigener Benutzer |
+| GET | `/api/products` | öffentlich | alle Produkte |
+| GET | `/api/products/search?name=maus` | öffentlich | Suche nach Namen |
+| GET | `/api/products/{id}` | öffentlich | ein Produkt |
+| POST | `/api/products` | Admin | Produkt anlegen |
+| PUT | `/api/products/{id}` | Admin | Produkt ändern |
+| DELETE | `/api/products/{id}` | Admin | Produkt löschen |
+
+Geschützte Endpunkte erwarten den Header `Authorization: Bearer <token>`.
+
+### Beispiele (curl)
+
+```bash
+# Login als Admin
+curl -X POST http://localhost:8080/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}'
+# Antwort: {"token":"eyJ...","username":"admin","role":"ADMIN"}
+
+# Produkt anlegen (Token aus dem Login einsetzen)
+curl -X POST http://localhost:8080/api/products \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"name":"Maus","description":"Kabellos","price":19.99}'
+```
+
+Fehlerhafte Eingaben liefern eine einheitliche Antwort:
+
+```json
 {
-  "name": "Maus",
-  "description": "Kabellos",
-  "price": 19.99
+  "status": 400,
+  "error": "Bad Request",
+  "errors": ["Name darf nicht leer sein.", "Preis muss positiv sein."],
+  "timestamp": "2026-12-05T12:00:00Z"
 }
+```
 
-❌ Bei ungültigen Daten
-json
-{
-  "errors": [
-    "Name darf nicht leer sein.",
-    "Preis muss positiv sein."
-  ]
-}
+## Tests ausführen
 
----
-📌 ToDo / Erweiterungen
+```bash
+mvn test
+```
 
-* 🔄 Update-Funktion (PUT)
-* 🧪 Tests (JUnit + MockMvc)
-* 🖼️ Produktbilder hochladen
+Die Tests prüfen u. a. Registrierung und Login, Rollenrechte (401/403), Validierung, Suche und den kompletten Ablauf Anlegen → Ändern → Löschen.
 
+## Mögliche Erweiterungen
 
+- Warenkorb und Bestellungen
+- Pagination und Sortierung der Produktliste
+- Produktbilder hochladen
+- Docker-Compose mit MySQL
 
-👨‍💻 Autor
-Dieses Projekt wurde von mir erstellt, um Spring Boot und Webentwicklung mit Datenbank, Security und REST-API zu lernen.
+## Autor
 
+**Mohamed Hossam Obideen** – B.Sc. Wirtschaftsinformatik
+[GitHub](https://github.com/Hossamobi92)
 
-Hossam Obideen 
+## Lizenz
 
-
-
+MIT – siehe [LICENSE](LICENSE).
