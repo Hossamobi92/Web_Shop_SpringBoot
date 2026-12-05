@@ -1,111 +1,72 @@
 <!DOCTYPE html>
-<html>
+<html lang="de">
 <head>
-  <title>Login & Registrierung</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Web-Shop – Produktverwaltung</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="topbar">
+    <h1>Web-Shop</h1>
+    <div id="userInfo" class="user-info">Nicht eingeloggt</div>
+    <button id="logoutBtn" class="secondary hidden" type="button">Logout</button>
+</header>
 
-<h2>Registrieren</h2>
-<form id="registerForm">
-  Benutzername: <input type="text" id="regUser"><br>
-  Passwort: <input type="password" id="regPass"><br>
-  <button type="submit">Registrieren</button>
-</form>
+<main class="layout">
+    <section class="card" id="authSection">
+        <div class="tabs">
+            <button type="button" class="tab active" data-tab="loginForm">Login</button>
+            <button type="button" class="tab" data-tab="registerForm">Registrieren</button>
+        </div>
 
-<h2>Login</h2>
-<form id="loginForm">
-  Benutzername: <input type="text" id="logUser"><br>
-  Passwort: <input type="password" id="logPass"><br>
-  <button type="submit">Login</button>
-</form>
+        <form id="loginForm" class="form">
+            <label>Benutzername <input id="logUser" autocomplete="username" required></label>
+            <label>Passwort <input id="logPass" type="password" autocomplete="current-password" required></label>
+            <button type="submit">Einloggen</button>
+        </form>
 
-<h2>Produkte</h2>
-<ul id="productList"></ul>
-<button onclick="loadProducts()">Produkte Laden</button>
+        <form id="registerForm" class="form hidden">
+            <label>Benutzername <input id="regUser" autocomplete="username" minlength="3" required></label>
+            <label>Passwort <input id="regPass" type="password" autocomplete="new-password" minlength="6" required></label>
+            <button type="submit">Konto erstellen</button>
+        </form>
+    </section>
 
-<div id="result"></div>
+    <section class="card wide">
+        <div class="section-head">
+            <h2>Produkte</h2>
+            <form id="searchForm" class="search">
+                <input id="searchInput" placeholder="Produkt suchen …">
+                <button type="submit" class="secondary">Suchen</button>
+            </form>
+        </div>
+        <table>
+            <thead>
+            <tr><th>Name</th><th>Beschreibung</th><th class="num">Preis</th><th class="admin-only hidden">Aktionen</th></tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+        </table>
+        <p id="emptyHint" class="hint hidden">Keine Produkte gefunden.</p>
+    </section>
 
-<h3>Neues Produkt hinzufügen</h3>
-<form id="productForm">
-  Name: <input type="text" id="prodName"><br>
-  Beschreibung: <input type="text" id="prodDesc"><br>
-  Preis: <input type="number" id="prodPrice" step="0.01"><br>
-  <button type="submit">Speichern</button>
-</form>
+    <section class="card admin-only hidden" id="productSection">
+        <h2 id="productFormTitle">Neues Produkt</h2>
+        <form id="productForm" class="form">
+            <input type="hidden" id="prodId">
+            <label>Name <input id="prodName" required minlength="2" maxlength="100"></label>
+            <label>Beschreibung <input id="prodDesc" maxlength="255"></label>
+            <label>Preis (€) <input id="prodPrice" type="number" step="0.01" min="0.01" required></label>
+            <div class="row">
+                <button type="submit">Speichern</button>
+                <button type="button" id="cancelEdit" class="secondary hidden">Abbrechen</button>
+            </div>
+        </form>
+    </section>
+</main>
 
+<div id="message" class="message hidden" role="status"></div>
 
-
-
-<script>
-  document.getElementById("registerForm").onsubmit = async function(e) {
-      e.preventDefault();
-      const res = await fetch("/api/register", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({
-              username: document.getElementById("regUser").value,
-              password: document.getElementById("regPass").value
-          })
-      });
-      document.getElementById("result").innerText = await res.text();
-  };
-
-  document.getElementById("loginForm").onsubmit = async function(e) {
-      e.preventDefault();
-      const res = await fetch("/api/login", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({
-              username: document.getElementById("logUser").value,
-              password: document.getElementById("logPass").value
-          })
-      });
-      document.getElementById("result").innerText = await res.text();
-  };
-
-  async function loadProducts() {
-      const res = await fetch("/api/products");
-      const products = await res.json();
-
-      const list = document.getElementById("productList");
-      list.innerHTML = "";
-
-      products.forEach(p => {
-          const item = document.createElement("li");
-          item.textContent = `${p.name} – ${p.price}€`;
-          list.appendChild(item);
-      });
-
-  document.getElementById("productForm").onsubmit = async function(e) {
-    // Verhindert, dass die Seite neu lädt
-    e.preventDefault();
-
-    // Liest Werte aus den Eingabefeldern
-    const product = {
-        name: document.getElementById("prodName").value,
-        description: document.getElementById("prodDesc").value,
-        price: parseFloat(document.getElementById("prodPrice").value)
-    };
-
-    // Sendet Produktdaten an die API /api/products mit POST
-    const res = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(product)
-    });
-
-    // Liest die Antwort der API (Text wie "Produkt gespeichert")
-    const msg = await res.text();
-
-    // Zeigt die Antwort im Ergebnis-Bereich an
-    document.getElementById("result").innerText = msg;
-
-    // Holt danach die Produktliste neu
-    loadProducts();
-};
-
-  }
-</script>
-
+<script src="app.js"></script>
 </body>
 </html>
