@@ -1,40 +1,45 @@
 package com.projekt.model;
 
-import jakarta.persistence.*; // Verbindung zur Datenbank
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
+import java.math.BigDecimal;
+
+/**
+ * Produkt im Shop. Preise werden als BigDecimal gespeichert, damit keine Rundungsfehler entstehen.
+ */
 @Entity
 @Table(name = "products")
-
 public class Product {
 
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // eindeutige ID von Spring wird automatisch erzeugt
-    private long id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-    @NotBlank(message = "Name darf nicht leer sein ")
-    @Size(min=2,max = 100,message = "Name muss zwischen 2 und 100 Zeichen lang sein ")
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     private String name;
 
-    @Size(max=255,message = "Darf maximal 255 Zeichen lang sein ")
+    @Column(length = 255)
     private String description;
 
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
 
-    @Positive(message = "Preis muss Positive sein ")
-    private double price;
-
-    public Product(){}
-
-    public long getId() {
-        return id;
+    public Product() {
     }
 
-    public void setId(long id) {
-        this.id = id;
+    public Product(String name, String description, BigDecimal price) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public String getName() {
@@ -53,13 +58,11 @@ public class Product {
         this.description = description;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 }
-
-
